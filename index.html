@@ -695,8 +695,11 @@ window.WEDDING = {
   @keyframes heartPop{
     0%{ opacity:0; transform:translate(0,0) scale(.35) rotate(0deg); }
     18%{ opacity:1; }
-    100%{ opacity:0; transform:translate(var(--dx,0),-92px) scale(1) rotate(18deg); }
+    100%{ opacity:0; transform:translate(var(--dx,0),var(--rise,-92px)) scale(1) rotate(18deg); }
   }
+  /* hearts burst over the wax seal when it's tapped (fixed, so it outlives the sliding envelope) */
+  .seal-hearts{ position:fixed; pointer-events:none; z-index:220; overflow:visible; }
+  .seal-hearts .pop-heart{ width:20px; height:20px; bottom:35%; }
 
   /* ---- countdown ---- */
   .countdown{
@@ -1189,6 +1192,17 @@ window.WEDDING = {
     opened = true;
     // the seal tap counts as an interaction: start the song if it isn't playing yet
     if(W.music && !userMuted && music.paused) playMusic();
+    // same heart burst as the scratch card, centred on the seal
+    const r = waxSeal.getBoundingClientRect();
+    const sealHearts = document.createElement('div');
+    sealHearts.className = 'seal-hearts';
+    sealHearts.style.left = r.left + 'px';
+    sealHearts.style.top = r.top + 'px';
+    sealHearts.style.width = r.width + 'px';
+    sealHearts.style.height = r.height + 'px';
+    document.body.appendChild(sealHearts);
+    popHearts(sealHearts, { count: 20, spread: 2.2, rise: 170 });
+    setTimeout(() => sealHearts.remove(), 2600);
     waxSeal.classList.add('breaking');
     setTimeout(() => {
       sealScene.classList.add('opening');
@@ -1350,21 +1364,24 @@ window.WEDDING = {
     popHearts();
   }
 
-  function popHearts(){
+  function popHearts(layer, opts){
+    layer = layer || heartsLayer;
+    opts = opts || {};
     const heartPath = 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.5 4.04 3 5.5l7 7Z';
-    const count = 14;
+    const count = opts.count || 14;
     for(let i = 0; i < count; i++){
       const h = document.createElement('div');
       h.className = 'pop-heart';
       const leftPct = 12 + Math.random() * 76;
-      const dx = (Math.random() * 100 - 50);
+      const dx = (Math.random() * 100 - 50) * (opts.spread || 1);
       const dur = 1000 + Math.random() * 600;
       h.style.left = leftPct + '%';
       h.style.setProperty('--dx', dx + 'px');
+      if(opts.rise) h.style.setProperty('--rise', '-' + (opts.rise * (0.75 + Math.random() * 0.5)) + 'px');
       h.style.setProperty('--dur', dur + 'ms');
       h.style.animationDelay = (Math.random() * 260) + 'ms';
       h.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="' + heartPath + '"/></svg>';
-      heartsLayer.appendChild(h);
+      layer.appendChild(h);
       setTimeout(() => { h.remove(); }, dur + 500);
     }
   }
