@@ -936,7 +936,33 @@ window.WEDDING = {
     .cd-num{ font-size:36px; }
   }
 
+  /* ---- falling flower petals (seal page + home on load) ---- */
+  .petals{ position:fixed; inset:0; pointer-events:none; z-index:205; overflow:hidden; }
+  .petal{
+    position:absolute; top:-40px;
+    width:var(--size,16px); height:var(--size,16px);
+    opacity:0;
+    animation:petalFall var(--dur,9s) linear forwards;
+    will-change:transform, opacity;
+  }
+  .petal svg{
+    width:100%; height:100%; display:block;
+    animation:petalSway var(--sway,3s) ease-in-out infinite alternate;
+    filter:drop-shadow(0 2px 3px rgba(60,10,19,.25));
+  }
+  @keyframes petalFall{
+    0%{ opacity:0; transform:translate(0,0); }
+    8%{ opacity:var(--op,.9); }
+    85%{ opacity:var(--op,.9); }
+    100%{ opacity:0; transform:translate(var(--drift,40px), calc(100vh + 80px)); }
+  }
+  @keyframes petalSway{
+    0%{ transform:translateX(-14px) rotate(-35deg) rotateY(0deg); }
+    100%{ transform:translateX(14px) rotate(55deg) rotateY(160deg); }
+  }
+
   @media (prefers-reduced-motion: reduce){
+    .petals{ display:none; }
     html{ scroll-behavior:auto; }
     *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
   }
@@ -1179,6 +1205,41 @@ window.WEDDING = {
   window.addEventListener('blur', hidePause);
   window.addEventListener('focus', showResume);
 
+  /* ---------------- falling flower petals ---------------- */
+  const petalLayer = document.createElement('div');
+  petalLayer.className = 'petals';
+  petalLayer.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(petalLayer);
+  const PETAL_COLORS = ['#E8A0A8', '#F2C4C8', '#D9727F', '#F0D9A8', '#FBE3E1'];
+  const PETAL_PATH = 'M12 2C7 6 5 11 7 16c1.2 3 3.2 5 5 6 1.8-1 3.8-3 5-6 2-5 0-10-5-14Z';
+  let petalTimer = null;
+  function spawnPetal(){
+    if(document.hidden) return;
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const size = 12 + Math.random() * 14;
+    const dur = 7 + Math.random() * 6;
+    p.style.left = (Math.random() * 100) + 'vw';
+    p.style.setProperty('--size', size + 'px');
+    p.style.setProperty('--dur', dur + 's');
+    p.style.setProperty('--drift', (Math.random() * 160 - 60) + 'px');
+    p.style.setProperty('--sway', (2 + Math.random() * 2.5) + 's');
+    p.style.setProperty('--op', (0.65 + Math.random() * 0.3).toFixed(2));
+    const color = PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)];
+    p.innerHTML = '<svg viewBox="0 0 24 24"><path fill="' + color + '" d="' + PETAL_PATH + '"/></svg>';
+    petalLayer.appendChild(p);
+    setTimeout(() => p.remove(), dur * 1000 + 200);
+  }
+  function startPetals(){
+    if(petalTimer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for(let i = 0; i < 6; i++) setTimeout(spawnPetal, i * 180); // a little opening flurry
+    petalTimer = setInterval(spawnPetal, 380);
+  }
+  function stopPetals(){
+    clearInterval(petalTimer);
+    petalTimer = null; // petals already falling finish on their own
+  }
+
   /* ---------------- seal open ---------------- */
   let opened = false;
   function finishOpen(){
@@ -1190,6 +1251,9 @@ window.WEDDING = {
   function openSeal(){
     if(opened) return;
     opened = true;
+    // petals start falling as the invitation opens, then taper off after a few seconds
+    startPetals();
+    setTimeout(stopPetals, 8000);
     // the seal tap counts as an interaction: start the song if it isn't playing yet
     if(W.music && !userMuted && music.paused) playMusic();
     // same heart burst as the scratch card, centred on the seal
