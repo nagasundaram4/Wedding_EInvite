@@ -24,6 +24,8 @@ window.WEDDING = {
 
   venue:      ["Pakshi R. Gopalan Chettiyar Thirumana Mandapam", "Cuddalore"],   // one entry per line
   phone:      "+91 9789620717, +91 8608756001", // optional; leave "" to hide
+  // Map search text (venue name + full address). Shows the map section and "Get Directions"; "" = hide map
+  mapQuery:   "Pakshi R. Gopalan Chettiyar Thirumana Mandapam, Ramanathan Nagar, Koothapakkam, Tamil Nadu 607401",
 
   music:      "music.mp3",     // background song file next to index.html; "" = no music
 
@@ -34,7 +36,8 @@ window.WEDDING = {
     heroBackground: "photos/3.jpeg",
     mainPhoto:      "photos/2.jpeg",
     smallPhoto:     "photos/1.jpeg",
-    dateBackground: "photos/3.jpeg"
+    dateBackground: "photos/3.jpeg",
+    locationBackground: "photos/2.jpeg"
   }
 };
 </script>
@@ -742,7 +745,7 @@ window.WEDDING = {
     transform:translateY(18px);
     transition:opacity 1s var(--ease), transform 1s var(--ease);
   }
-  #reveal.active .info-row{ opacity:1; transform:translateY(0); transition-delay:.95s; }
+  #location .info-row{ opacity:1; transform:none; }
 
   .info-card{
     flex:1;
@@ -799,6 +802,67 @@ window.WEDDING = {
     text-transform:uppercase;
   }
   #reveal.active .foot-mark{ opacity:.85; transition-delay:1.3s; }
+
+  /* ---- "Venue Map" jump link above the couple names ---- */
+  .foot-wrap{ display:flex; flex-direction:column; align-items:center;
+    
+    margin-top: 160px; gap:clamp(8px,1.4vh,12px); }
+  .to-map{
+    display:inline-flex; flex-direction:column; align-items:center; gap:2px;
+    font-family:'Cinzel', serif; font-size:clamp(9.5px,1.3vw,11px);
+    letter-spacing:.28em; text-indent:.28em; text-transform:uppercase;
+    color:var(--gold-hi); text-decoration:none;
+    padding:6px 16px; border-radius:999px;
+    border:1px solid rgba(217,190,147,.45);
+    background:rgba(20,6,9,.32);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    opacity:0; transition:opacity 1s var(--ease), background .3s var(--ease);
+  }
+  .to-map[hidden]{ display:none; }
+  #reveal.active .to-map{ opacity:1; transition-delay:1.15s; }
+  .to-map:hover{ background:rgba(20,6,9,.5); }
+  .to-map svg{ width:16px; height:16px; animation:toMapBob 1.8s ease-in-out infinite; }
+  @keyframes toMapBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(4px); } }
+
+  /* ---- location / map section ---- */
+  #location{
+    height:auto; min-height:100svh;
+    background:var(--maroon, #5C1020);
+    display:flex; align-items:center; justify-content:center;
+    padding:clamp(36px,7vh,70px) clamp(18px,5vw,60px);
+    text-align:center;
+  }
+  #location [hidden]{ display:none !important; }
+  #location .bg-photo{ transform:scale(1); object-position:center 35%; }
+  #location .veil{ background:linear-gradient(180deg, rgba(30,6,10,.72) 0%, rgba(30,6,10,.5) 45%, rgba(30,6,10,.82) 100%); }
+  .loc-label, .loc-title{ text-shadow:0 2px 12px rgba(0,0,0,.55); }
+  .loc-inner{ position:relative; z-index:2; width:100%; max-width:640px; display:flex; flex-direction:column; align-items:center; gap:clamp(14px,2.4vh,22px); }
+  .loc-label{
+    font-family:'Cinzel', serif; font-size:clamp(11px,1.6vw,13px);
+    letter-spacing:.4em; text-indent:.4em; text-transform:uppercase; color:var(--gold-soft);
+  }
+  .loc-title{
+    font-family:'Pinyon Script', cursive; font-size:clamp(38px,9vw,60px);
+    color:var(--gold-hi); line-height:1.1; font-weight:400;
+  }
+  .loc-map{
+    width:100%; aspect-ratio:4/3; max-height:60svh;
+    border-radius:12px; overflow:hidden;
+    border:1px solid rgba(217,190,147,.45);
+    box-shadow:0 18px 40px -20px rgba(0,0,0,.7);
+    background:rgba(20,6,9,.4);
+  }
+  .loc-map iframe{ width:100%; height:100%; border:0; display:block; }
+  .loc-btn{
+    display:inline-flex; align-items:center; gap:10px;
+    padding:12px 26px; border-radius:999px;
+    font-family:'Cinzel', serif; font-size:12px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--maroon, #5C1020); background:var(--gold-hi);
+    text-decoration:none; border:1px solid var(--gold);
+    transition:transform .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .loc-btn:hover{ transform:translateY(-2px); box-shadow:0 10px 24px -12px rgba(0,0,0,.6); }
+  .loc-btn svg{ width:16px; height:16px; }
   .foot-mark .ln{ width:20px; height:1px; background:var(--gold-soft); opacity:.7; }
 
   /* =========================================================
@@ -962,22 +1026,42 @@ window.WEDDING = {
           <div class="cd-unit"><span class="cd-num" id="cdSecs">00</span><span class="cd-label">Sec</span></div>
         </div>
       </div>
-
-      <div class="info-row">
-        <div class="info-card">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          <div class="label">Venue</div>
-          <div class="value" data-wed="venue">Holy Rosary Church,<br>Ramanathapuram</div>
-        </div>
-        <div class="info-card">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.288 1.223 14.5 14.5 0 0 0 6.392 6.392"/></svg>
-          <div class="label">Contact</div>
-          <div class="value"><a data-wed="phone" href="tel:+919047327433">+91 90473 27433</a></div>
-        </div>
-      </div>
     </div>
 
-    <div class="foot-mark"><span class="ln"></span><span data-wed="couple">Vignesh &amp; Keerthana</span><span class="ln"></span></div>
+    <div class="foot-wrap">
+      <a class="to-map" id="toMap" href="#location">
+        <span>Venue &amp; Contact</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </a>
+      <div class="foot-mark"><span class="ln"></span><span data-wed="couple">Vignesh &amp; Keerthana</span><span class="ln"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION / MAP SECTION -->
+<section id="location">
+  <img class="bg-photo" data-wed-photo="locationBackground" alt="" aria-hidden="true">
+  <div class="veil"></div>
+  <div class="loc-inner">
+    <div class="loc-label">Venue &amp; Contact</div>
+    <h2 class="loc-title">How to Reach</h2>
+    <div class="info-row">
+      <div class="info-card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div class="label">Venue</div>
+        <div class="value" data-wed="venue"></div>
+      </div>
+      <div class="info-card" id="contactCard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.288 1.223 14.5 14.5 0 0 0 6.392 6.392"/></svg>
+        <div class="label">Contact</div>
+        <div class="value"><a data-wed="phone" href="#"></a></div>
+      </div>
+    </div>
+    <div class="loc-map" id="locMapBox" hidden><iframe id="locMap" title="Venue map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+    <a class="loc-btn" id="locDirections" target="_blank" rel="noopener" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      Get Directions
+    </a>
   </div>
 </section>
 
@@ -1011,6 +1095,13 @@ window.WEDDING = {
       el.appendChild(document.createTextNode(line + (i < W.venue.length - 1 ? ',' : '')));
     });
   });
+  if(W.mapQuery){
+    const q = encodeURIComponent(W.mapQuery);
+    document.getElementById('locMap').src = 'https://maps.google.com/maps?q=' + q + '&z=16&output=embed';
+    document.getElementById('locDirections').href = 'https://www.google.com/maps/dir/?api=1&destination=' + q;
+    document.getElementById('locMapBox').hidden = false;
+    document.getElementById('locDirections').hidden = false;
+  }
   document.querySelectorAll('[data-wed="phone"]').forEach((el) => {
     el.textContent = W.phone;
     el.href = 'tel:' + W.phone.replace(/[^\d+]/g, '');
