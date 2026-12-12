@@ -80,7 +80,7 @@ window.WEDDING = {
     border:1px solid var(--gold);
     box-shadow:0 6px 18px rgba(60,10,19,.28);
   }
-  .sound.ready{ display:grid; } /* visible from the first (seal) page */
+  body.unlocked .sound.ready{ display:grid; } /* hidden on the seal page; shown once the invite opens */
   .sound svg{ width:18px; height:18px; }
   .sound .ic-off{ display:none; }
   .sound.muted .ic-on{ display:none; }
